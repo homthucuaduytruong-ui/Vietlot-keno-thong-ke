@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Vietlott Keno Thống Kê</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">VIETLOTT KENO</p>
+      <h1>Thống kê kết quả</h1>
+      <p id="latestInfo" class="muted">Đang tải dữ liệu…</p>
+    </header>
+
+    <section class="card" aria-labelledby="latestTitle">
+      <div class="card-title">
+        <h2 id="latestTitle">Kỳ quay mới nhất</h2>
+        <button id="refreshButton" type="button">Cập nhật</button>
+      </div>
+      <div id="latestNumbers" class="number-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="rangeTitle">
+      <h2 id="rangeTitle">Số xuất hiện nhiều nhất</h2>
+      <div id="rangeTabs" class="tabs" role="tablist">
+        <button class="tab active" data-range="10" role="tab">10 kỳ</button>
+        <button class="tab" data-range="30" role="tab">30 kỳ</button>
+        <button class="tab" data-range="50" role="tab">50 kỳ</button>
+        <button class="tab" data-range="100" role="tab">100 kỳ</button>
+      </div>
+      <div id="hotNumbers" class="hot-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Nhóm phân tích</h2>
+      <div id="tenTopNumbers" class="top-ten"></div>
+    </section>
+
+    <aside class="notice">
+      <strong>Miễn trừ trách nhiệm:</strong> Tần suất lịch sử không phải xác suất kỳ tiếp theo. Keno độc lập ngẫu nhiên; các chỉ số chỉ để tham khảo.
+    </aside>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
