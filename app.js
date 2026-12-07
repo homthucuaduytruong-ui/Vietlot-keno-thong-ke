@@ -5,6 +5,7 @@
   const DATA_URL = 'https://raw.githubusercontent.com/vietvudanh/vietlott-data/main/data/keno.jsonl';
   const CACHE_KEY = 'vietlot-keno-draws-v2';
   const MAX_NUMBER = 80;
+  const AUTO_REFRESH_MS = 8 * 60 * 1000;
 
   const latestInfo = document.getElementById('latestInfo');
   const latestNumbers = document.getElementById('latestNumbers');
@@ -14,6 +15,7 @@
   const rangeTabs = document.getElementById('rangeTabs');
   let draws = [];
   let selectedRange = 10;
+  let isLoading = false;
 
   function normalizeDraw(raw, index) {
     if (!raw || typeof raw !== 'object') return null;
@@ -37,7 +39,6 @@
     }
     if (!Array.isArray(list)) throw new Error('Dữ liệu Keno không đúng định dạng.');
     const normalized = list.map(normalizeDraw).filter(Boolean);
-    // Sắp kỳ mới nhất trước theo mã kỳ (ví dụ #0110271); nếu không có mã số thì dùng ngày.
     normalized.sort((a, b) => {
       const aId = Number(a.id.replace(/\D/g, ''));
       const bId = Number(b.id.replace(/\D/g, ''));
@@ -133,12 +134,15 @@
     renderTopTen();
   }
 
-  async function loadData({ showErrors = true } = {}) {
+  async function loadData({ showErrors = true, automatic = false } = {}) {
+    if (isLoading) return;
+    isLoading = true;
     refreshButton.disabled = true;
-    refreshButton.textContent = 'Đang tải…';
+    if (!automatic) refreshButton.textContent = 'Đang tải…';
     latestInfo.classList.remove('error');
     try {
-      const response = await fetch(DATA_URL, { cache: 'no-store' });
+      // Query nonce avoids stale intermediary/CDN responses where supported.
+      const response = await fetch(`${DATA_URL}?_=${Date.now()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`Không tải được dữ liệu (${response.status}).`);
       const nextDraws = normalizeDataset(await response.text());
       if (!nextDraws.length) throw new Error('Nguồn chưa có kỳ quay hợp lệ.');
@@ -153,13 +157,14 @@
         } catch (_) {}
       }
       if (draws.length) {
-        latestInfo.textContent += ' · Đang dùng dữ liệu đã lưu; chưa thể cập nhật.';
+        latestInfo.textContent += ' · Chưa thể làm mới; đang dùng dữ liệu đã tải.';
       } else if (showErrors) {
         latestInfo.textContent = `${error.message} Vui lòng kiểm tra kết nối hoặc thử lại sau.`;
         latestInfo.classList.add('error');
         latestNumbers.innerHTML = '<p class="empty-state">Không kết nối được nguồn dữ liệu. Nhấn “Cập nhật” để thử lại.</p>';
       }
     } finally {
+      isLoading = false;
       refreshButton.disabled = false;
       refreshButton.textContent = 'Cập nhật';
     }
@@ -177,6 +182,16 @@
     renderHotNumbers();
   });
   refreshButton.addEventListener('click', () => loadData());
+
+  // Tự làm mới mỗi 8 phút khi ứng dụng đang mở. iOS/Safari tạm dừng timer
+  // khi ứng dụng ở nền; khi quay lại tab sẽ cập nhật ngay.
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible' && navigator.onLine) loadData({ automatic: true, showErrors: false });
+  }, AUTO_REFRESH_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && navigator.onLine) loadData({ automatic: true, showErrors: false });
+  });
+  window.addEventListener('online', () => loadData({ automatic: true, showErrors: false }));
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   loadData();
 })();
