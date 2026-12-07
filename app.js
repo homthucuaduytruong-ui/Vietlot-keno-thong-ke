@@ -6,7 +6,6 @@
   const DATA_URL = './data/keno.json';
   const CACHE_KEY = 'vietlot-keno-draws-v1';
   const MAX_NUMBER = 80;
-  const DRAW_SIZE = 20;
 
   const latestInfo = document.getElementById('latestInfo');
   const latestNumbers = document.getElementById('latestNumbers');
@@ -26,8 +25,7 @@
 
   function normalizeDraw(raw, index) {
     if (!raw || typeof raw !== 'object') return null;
-    const candidates = raw.numbers ?? raw.winningNumbers ?? raw.result ?? raw.results ?? raw.ketQua ?? raw.ket_qua ?? raw
-      .['numbers'];
+    const candidates = raw.numbers ?? raw.winningNumbers ?? raw.result ?? raw.results ?? raw.ketQua ?? raw.ket_qua ?? raw['ket qua'];
     const numbers = [...new Set(extractNumbers(candidates)
       .map(Number)
       .filter(number => Number.isInteger(number) && number >= 1 && number <= MAX_NUMBER))]
@@ -35,7 +33,7 @@
     if (!numbers.length) return null;
 
     return {
-      id: raw.drawId ?? raw.draw_id ?? raw.id ?? raw.ky quay ?? raw.kyQuay ?? `#${index + 1}`,
+      id: raw.drawId ?? raw.draw_id ?? raw.id ?? raw['ky quay'] ?? raw.kyQuay ?? `#${index + 1}`,
       date: raw.date ?? raw.datetime ?? raw.drawDate ?? raw.draw_date ?? raw.ngay ?? '',
       numbers
     };
