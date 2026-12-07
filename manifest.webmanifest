@@ -1,0 +1,10 @@
+{
+  "name": "Vietlott Keno Thống Kê",
+  "short_name": "Keno Thống Kê",
+  "description": "Theo dõi kết quả và thống kê Vietlott Keno",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#7c3aed",
+  "icons": []
+}
